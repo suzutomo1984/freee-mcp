@@ -22,6 +22,13 @@ const SERVICE_HINT = 'service: accounting/hr/invoice/pm/sm';
 
 const serviceSchema = z.enum(['accounting', 'hr', 'invoice', 'pm', 'sm']).describe('対象のfreeeサービス');
 
+// Preprocess to handle JSON string input from MCP clients (e.g., Claude Code)
+const jsonObjectSchema = (description: string) =>
+  z.preprocess(
+    (val) => (typeof val === 'string' ? JSON.parse(val) : val),
+    z.record(z.string(), z.unknown())
+  ).describe(description);
+
 /**
  * Creates a tool handler for a specific HTTP method
  */
@@ -75,7 +82,7 @@ export function generateClientModeTool(server: McpServer): void {
     {
       service: serviceSchema,
       path: z.string().describe('APIパス (例: /api/1/deals, /invoices)'),
-      query: z.record(z.string(), z.unknown()).optional().describe('クエリパラメータ (オプション)'),
+      query: jsonObjectSchema('クエリパラメータ (オプション)').optional(),
     },
     createMethodTool('GET')
   );
@@ -87,8 +94,8 @@ export function generateClientModeTool(server: McpServer): void {
     {
       service: serviceSchema,
       path: z.string().describe('APIパス (例: /api/1/deals, /invoices)'),
-      body: z.record(z.string(), z.unknown()).describe('リクエストボディ'),
-      query: z.record(z.string(), z.unknown()).optional().describe('クエリパラメータ (オプション)'),
+      body: jsonObjectSchema('リクエストボディ'),
+      query: jsonObjectSchema('クエリパラメータ (オプション)').optional(),
     },
     createMethodTool('POST')
   );
@@ -100,8 +107,8 @@ export function generateClientModeTool(server: McpServer): void {
     {
       service: serviceSchema,
       path: z.string().describe('APIパス (例: /api/1/deals/123, /invoices/123)'),
-      body: z.record(z.string(), z.unknown()).describe('リクエストボディ'),
-      query: z.record(z.string(), z.unknown()).optional().describe('クエリパラメータ (オプション)'),
+      body: jsonObjectSchema('リクエストボディ'),
+      query: jsonObjectSchema('クエリパラメータ (オプション)').optional(),
     },
     createMethodTool('PUT')
   );
@@ -113,7 +120,7 @@ export function generateClientModeTool(server: McpServer): void {
     {
       service: serviceSchema,
       path: z.string().describe('APIパス (例: /api/1/deals/123)'),
-      query: z.record(z.string(), z.unknown()).optional().describe('クエリパラメータ (オプション)'),
+      query: jsonObjectSchema('クエリパラメータ (オプション)').optional(),
     },
     createMethodTool('DELETE')
   );
@@ -125,8 +132,8 @@ export function generateClientModeTool(server: McpServer): void {
     {
       service: serviceSchema,
       path: z.string().describe('APIパス (例: /api/1/deals/123)'),
-      body: z.record(z.string(), z.unknown()).describe('リクエストボディ'),
-      query: z.record(z.string(), z.unknown()).optional().describe('クエリパラメータ (オプション)'),
+      body: jsonObjectSchema('リクエストボディ'),
+      query: jsonObjectSchema('クエリパラメータ (オプション)').optional(),
     },
     createMethodTool('PATCH')
   );
